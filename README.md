@@ -61,6 +61,7 @@ data/libraries.json      Builder lists: roles, tasks (steps / ToT), constraints,
 data/bundle.js           Generated from the two JSON files (do not edit)
 tools/build_bundle.py    Validates the JSON and regenerates bundle.js
 tools/export_supabase.py Generates supabase/seed.sql from the JSON
+tools/make_icons.py      Draws the CA mark and regenerates the favicon and app icons
 supabase/schema.sql      Tables, indexes and read-only public access policies
 supabase/seed.sql        Generated insert/upsert statements
 ```

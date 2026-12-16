@@ -109,6 +109,7 @@
   .similar a:hover { text-decoration: underline; }
   #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c2430; color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 14px; display: none; z-index: 20; }
   footer a { color: var(--green-dark); font-weight: 600; }
+  footer .disc { display: inline-block; max-width: 760px; margin-top: 4px; }
   footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px; border-top: 4px solid var(--green); background: #fff; }
   /* Navigation */
   .nav { display: flex; gap: 4px; }
@@ -207,10 +208,10 @@
 <header>
   <div class="row">
     <div class="brand">
-      <span class="logo"><img src="assets/ca-mark.png" alt="CA India"></span>
+      <span class="logo"><img src="assets/ca-mark.svg" alt="CA"></span>
       <div>
         <h1>CRCO CA Prompt Repository</h1>
-        <div class="sub" id="stats">For internal training purposes | C Ramachandram &amp; Co., Chartered Accountants</div>
+        <div class="sub" id="stats">Training resource by C Ramachandram &amp; Co., Chartered Accountants</div>
       </div>
     </div>
   </div>
@@ -299,7 +300,7 @@
   </div>
  </section>
 </main>
-<footer><a href="https://www.crcoca.in" target="_blank" rel="noopener">www.crcoca.in</a> · Curated by <a href="https://www.linkedin.com/in/kvijaysrinivas/" target="_blank" rel="noopener">CA Vijay Srinivas Kothapalli</a><br>AI output must be verified against current law and ICAI pronouncements.</footer>
+<footer><a href="https://www.crcoca.in" target="_blank" rel="noopener">www.crcoca.in</a> · Curated by <a href="https://www.linkedin.com/in/kvijaysrinivas/" target="_blank" rel="noopener">CA Vijay Srinivas Kothapalli</a><br><span class="disc">For education and training only; not professional advice. Prompts and AI output must be verified against the current law, notifications and ICAI pronouncements before use, and professional judgment remains with the user.</span><br><span class="disc">The “CA” mark follows the lettering of the current logo of The Institute of Chartered Accountants of India (ICAI).</span></footer>
 
 <div id="overlay"><aside id="detail"></aside></div>
 <div id="toast"></div>
@@ -426,7 +427,7 @@
   // ---------- rendering ----------
   function render() {
     // stats
-    $("stats").textContent = "For internal training purposes | C Ramachandram & Co., Chartered Accountants";
+    $("stats").textContent = "Training resource by C Ramachandram & Co., Chartered Accountants";
     // crumbs
     var c = ['<a data-depth="0">Home</a>'];
     state.path.forEach(function (name, i) {

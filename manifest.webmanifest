@@ -1,7 +1,7 @@
 {
   "name": "CRCO CA Prompt Repository",
   "short_name": "CRCO Prompts",
-  "description": "For internal training purposes | C Ramachandram & Co., Chartered Accountants",
+  "description": "Training resource by C Ramachandram & Co., Chartered Accountants",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
