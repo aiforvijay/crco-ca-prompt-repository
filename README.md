@@ -93,7 +93,7 @@ data/libraries.json      Builder lists: roles, tasks (steps / ToT), constraints,
 data/bundle.js           Generated from the two JSON files (do not edit)
 tools/build_bundle.py    Validates the JSON and regenerates bundle.js
 tools/export_supabase.py Generates supabase/seed.sql from the JSON
-tools/make_icons.py      Builds the CRCOCA mark (ICAI CA, no tick or INDIA) and all site icons
+tools/make_icons.py      Builds the header logo and all icons from assets/crcoca-hyderabad-source.webp
 supabase/schema.sql      Tables, indexes and read-only public access policies
 supabase/seed.sql        Generated insert/upsert statements
 ```
