@@ -77,8 +77,9 @@ Your work is saved automatically in the browser, so it survives a refresh. **Sav
 The builder's lists live in `data/libraries.json`, alongside the roles, tasks (with their steps and ToT branches and criteria), constraints and formats. Edit that file, then run `python tools/build_bundle.py`.
 
 **Official resources.** `resources` in the same file links official ICAI past papers:
-[Intermediate question papers with suggested answers](https://www.icai.org/post/suggested-answer-intermediate) and
-[Final question papers](https://www.icai.org/post/question-papers-final-course). Each entry's `applies` (phase, subphase, groups)
+[Intermediate question papers with suggested answers](https://www.icai.org/post/suggested-answer-intermediate),
+[Final question papers](https://www.icai.org/post/question-papers-final-course) and
+[Final suggested answers](https://www.icai.org/post/suggested-answer-final-course). Each entry's `applies` (phase, subphase, groups)
 decides which prompts show it, in an "Official ICAI past papers" box in the prompt detail. "Customise in builder" pre-fills them
 as resources, and the builder has one-click buttons to add them. The site only links to ICAI; it does not copy ICAI material.
 
