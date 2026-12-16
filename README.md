@@ -4,9 +4,11 @@ A structured, browsable library of AI prompts for Chartered Accountancy students
 
 ## Live site
 
-**https://aiforvijay.github.io/crco-ca-prompt-repository/** works on phones, tablets and desktops. To install it, use *Add to Home Screen* (phone) or *Install app* (Chrome/Edge).
+**https://crco-ca-prompt-repository.pages.dev/** (Cloudflare Pages, main address)
+and **https://aiforvijay.github.io/crco-ca-prompt-repository/** (GitHub Pages, mirror).
+Both work on phones, tablets and desktops. To install it, use *Add to Home Screen* (phone) or *Install app* (Chrome/Edge).
 
-To publish changes: edit the files, run `python tools/build_bundle.py`, commit, then `git push`. GitHub Pages rebuilds in 1–2 minutes.
+To publish changes: edit the files, run `python tools/build_bundle.py`, commit, then `git push`. Both sites update by themselves: Cloudflare in under a minute, GitHub Pages in 1–2 minutes.
 
 ## Deploying elsewhere (Cloudflare Pages, Netlify, Vercel)
 
