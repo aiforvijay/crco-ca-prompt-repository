@@ -112,6 +112,11 @@
   .legend div { border-radius: var(--radius-lg); padding: 14px 18px; }
   .levelhead { letter-spacing: 1.6px; font-weight: 600; }
   .chip.ftog.on { background: var(--green-soft); color: var(--green-dark); border-color: var(--green-line); }
+  .srcbox { background: var(--green-soft); border: 1px solid var(--green-line); border-radius: 10px; padding: 10px 14px; margin: 12px 0 4px; }
+  .srcbox .h { font-size: 12px; font-weight: 700; color: var(--green-dark); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px; }
+  .srcbox a { display: block; color: var(--accent); font-weight: 600; font-size: 14px; padding: 3px 0; }
+  .srcbox .note { margin-top: 2px; }
+  .respick { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
   /* Detail overlay */
   #overlay { position: fixed; inset: 0; background: rgba(15,23,32,.45); display: none; justify-content: flex-end; z-index: 10; }
   #overlay.open { display: flex; }
@@ -322,6 +327,7 @@
       </details>
       <fieldset class="bf"><legend>Resources / knowledge base <small>(optional: grounds the answer)</small></legend>
         <textarea id="bRes" rows="3" placeholder="Links, ICAI study-material references, or extracts pasted from your notes / KB, one per line"></textarea>
+        <div class="respick" id="bResPick"></div>
       </fieldset>
     </form>
     <div class="bout">
@@ -587,6 +593,10 @@
     h += '<div class="actions"><button class="btn" data-copy="1">Copy full prompt</button><button class="btn ghost" data-dl="1">Download .txt</button>' +
       '<a class="btn ghost" style="text-decoration:none" href="#/builder?from=' + encodeURIComponent(p.id) + '">Customise in builder</a></div>';
     h += '<div class="note">Fill in the <span class="ph">[highlighted placeholders]</span> before using the prompt.</div>';
+    var srcs = resourcesFor(p);
+    if (srcs.length) h += '<div class="srcbox"><div class="h">Official ICAI past papers</div>' + srcs.map(function (r) {
+      return '<a href="' + esc(r.url) + '" target="_blank" rel="noopener">' + esc(r.title) + ' ↗</a>';
+    }).join("") + '<div class="note">Use real ICAI questions and suggested answers as the Context or Examples, so the AI matches the exam\'s standard. "Customise in builder" adds these links as resources.</div></div>';
     h += '<div class="tabs"><button class="tab' + (tab === "parts" ? " on" : "") + '" data-tab="parts">RTCCEF breakdown</button><button class="tab' + (tab === "full" ? " on" : "") + '" data-tab="full">Full prompt</button></div>';
     if (tab === "full") {
       h += '<pre class="prompt">' + hl(assemble(p)) + "</pre>";
@@ -709,6 +719,9 @@
     $("bTask").value = B.task; $("bContext").value = B.context; $("bConsCustom").value = B.consCustom; $("bExamples").value = B.examples;
     $("bFmtSel").value = B.fmtSel; $("bFormat").value = B.format; $("bSteps").value = B.steps; $("bBranches").value = B.branches;
     $("bCriteria").value = B.criteria; $("bRes").value = B.res;
+    $("bResPick").innerHTML = (LIB.resources || []).map(function (r) {
+      return '<button type="button" class="chip" data-addres="' + esc(r.id) + '" title="' + esc(r.note || r.url) + '">+ ' + esc(r.title) + "</button>";
+    }).join("");
     Array.prototype.forEach.call($("bChecks").querySelectorAll("input"), function (i) { i.checked = B.checks.indexOf(i.value) !== -1; });
     var p = B.from && byId(PROMPTS, B.from);
     $("bBanner").hidden = !p;
@@ -751,6 +764,13 @@
     else if (String(B.res).trim()) ex += " Resources are attached as a grounding section; the model must cite them.";
     $("bExplain").innerHTML = ex;
   }
+  function resourcesFor(p) {
+    return (LIB.resources || []).filter(function (r) {
+      var a = r.applies || {};
+      return a.phase === p.phase && (!a.subphase || a.subphase === p.subphase) && (!a.groups || a.groups.indexOf(p.group) !== -1);
+    });
+  }
+  function resLine(r) { return r.title + ": " + r.url; }
   function loadFrom(id) {
     var p = byId(PROMPTS, id); if (!p) return;
     B = blankB();
@@ -760,6 +780,7 @@
     B.steps = (p.steps || []).join("\n");
     if (p.tot) { B.branches = p.tot.branches; B.criteria = (p.tot.criteria || []).join("; "); B.totExtra = { prune: p.tot.prune, select: p.tot.select }; }
     B.rec = p.mode === "Chain" ? "CoT" : p.mode; B.mode = modeCode(B.rec); B.from = p.id;
+    B.res = resourcesFor(p).map(resLine).join("\n");
     saveB();
   }
   function saveJson() {
@@ -812,6 +833,12 @@
   // ---------- events ----------
   document.addEventListener("click", function (e) {
     if (e.target.closest("[data-ftog]")) { filtersOpen = !($("toolbar").hidden === false); if (!filtersOpen) { state.mode = state.activity = ""; } render(); return; }
+    var ar = e.target.closest("[data-addres]");
+    if (ar) {
+      var r = byId(LIB.resources || [], ar.dataset.addres), ta = $("bRes");
+      if (r && ta.value.indexOf(r.url) === -1) { ta.value = (ta.value.trim() ? ta.value.trim() + "\n" : "") + resLine(r); ta.dispatchEvent(new Event("input", { bubbles: true })); toast("Added: " + r.title); }
+      return;
+    }
     var xa = e.target.closest("[data-xall]");
     if (xa) { var on = xa.dataset.xall === "1"; Array.prototype.forEach.call($("list").querySelectorAll(".agroup"), function (d) { d.open = on; openGroups[d.dataset.act] = on; }); return; }
     var el = e.target.closest("[data-depth],[data-go],[data-kind],[data-id],[data-tab],[data-copy],[data-dl],[data-close]");

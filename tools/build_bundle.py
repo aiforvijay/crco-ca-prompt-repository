@@ -84,6 +84,11 @@ def main():
         if not t.get("steps"):
             errors.append(f"libraries.tasks: {t['id']} needs steps")
 
+    for r in lib.get("resources", []):
+        if not r.get("id") or not r.get("title") or not str(r.get("url", "")).startswith("https://"):
+            errors.append(f"libraries.resources: {r.get('id')} needs id, title and an https url")
+        if r.get("applies", {}).get("phase") not in {ph["name"] for ph in tax["phases"]}:
+            errors.append(f"libraries.resources: {r.get('id')} unknown phase")
     if errors:
         print("VALIDATION FAILED:")
         print("\n".join("  - " + e for e in errors))
@@ -95,7 +100,7 @@ def main():
     (DATA / "bundle.js").write_text(js, encoding="utf-8")
 
     from collections import Counter
-    print(f"OK: {len(prompts)} prompts and builder libraries ({len(lib['roles'])} roles, {len(lib['tasks'])} tasks, {len(lib['constraints'])} constraints, {len(lib['formats'])} formats) validated; data/bundle.js written.")
+    print(f"OK: {len(prompts)} prompts and builder libraries ({len(lib['roles'])} roles, {len(lib['tasks'])} tasks, {len(lib['constraints'])} constraints, {len(lib['formats'])} formats, {len(lib.get('resources', []))} resources) validated; data/bundle.js written.")
     for k in ("phase", "subphase", "mode"):
         print(f"  by {k}: " + ", ".join(f"{a}={b}" for a, b in Counter(p[k] for p in prompts).most_common()))
 

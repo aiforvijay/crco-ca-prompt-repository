@@ -76,13 +76,19 @@ Your work is saved automatically in the browser, so it survives a refresh. **Sav
 
 The builder's lists live in `data/libraries.json`, alongside the roles, tasks (with their steps and ToT branches and criteria), constraints and formats. Edit that file, then run `python tools/build_bundle.py`.
 
+**Official resources.** `resources` in the same file links official ICAI past papers:
+[Intermediate question papers with suggested answers](https://www.icai.org/post/suggested-answer-intermediate) and
+[Final question papers](https://www.icai.org/post/question-papers-final-course). Each entry's `applies` (phase, subphase, groups)
+decides which prompts show it, in an "Official ICAI past papers" box in the prompt detail. "Customise in builder" pre-fills them
+as resources, and the builder has one-click buttons to add them. The site only links to ICAI; it does not copy ICAI material.
+
 ## Files
 
 ```
 index.html               Dashboard (single file, no dependencies)
 data/taxonomy.json       Phases, sub-phases, groups, activities, modes, reusable constraint modules
 data/prompts.json        THE PROMPTS: source of truth, edit this
-data/libraries.json      Builder lists: roles, tasks (steps / ToT), constraints, formats
+data/libraries.json      Builder lists: roles, tasks (steps / ToT), constraints, formats, official resources
 data/bundle.js           Generated from the two JSON files (do not edit)
 tools/build_bundle.py    Validates the JSON and regenerates bundle.js
 tools/export_supabase.py Generates supabase/seed.sql from the JSON
