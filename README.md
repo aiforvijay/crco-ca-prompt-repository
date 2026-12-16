@@ -4,7 +4,7 @@ A structured, browsable library of AI prompts for Chartered Accountancy students
 
 ## Live site
 
-**https://crco-ca-prompt-repository.pages.dev/** (Cloudflare Pages, main address)
+**https://crcoca-prompt.pages.dev/** (Cloudflare Pages, main address)
 and **https://aiforvijay.github.io/crco-ca-prompt-repository/** (GitHub Pages, mirror).
 Both work on phones, tablets and desktops. To install it, use *Add to Home Screen* (phone) or *Install app* (Chrome/Edge).
 
@@ -25,7 +25,7 @@ Each host deploys again automatically on every `git push`.
 **Cloudflare Pages (recommended).** Free, unlimited bandwidth, global network.
 1. Sign in at dash.cloudflare.com, then go to Workers & Pages › Create › Pages › Connect to Git.
 2. Pick `crco-ca-prompt-repository`. Framework preset: **None**. Build command: *(leave empty)*. Output directory: **/** (or `.`).
-3. Deploy. The address is `https://<project>.pages.dev`, and a custom domain can be added under Custom domains.
+3. Deploy. The address is `https://<project>.pages.dev` (this one is `crcoca-prompt`), and a custom domain can be added under Custom domains.
 
 **Netlify.** Add new site › Import an existing project › GitHub › pick the repo. `netlify.toml` fills in the settings; just deploy.
 
