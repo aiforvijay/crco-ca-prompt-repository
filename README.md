@@ -2,7 +2,13 @@
 
 A structured, browsable library of AI prompts for Chartered Accountancy students and members. Every prompt follows the **RTCCEF** structure (Role, Task, Context, Constraints, Examples, Format) and one reasoning mode (**Zero-shot, CoT, ToT or Chain**).
 
-## How to open it
+## Live site
+
+**https://aiforvijay.github.io/crco-ca-prompt-repository/** works on phones, tablets and desktops. To install it, use *Add to Home Screen* (phone) or *Install app* (Chrome/Edge).
+
+To publish changes: edit the files, run `python tools/build_bundle.py`, commit, then `git push`. GitHub Pages rebuilds in 1–2 minutes.
+
+## How to open it locally
 
 Double-click **`index.html`**. It runs entirely in the browser, offline, with no server, login or expiry.
 
