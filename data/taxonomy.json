@@ -1,0 +1,110 @@
+{
+  "version": "1.0",
+  "updated": "2026-12-16",
+  "framework": {
+    "rtccef": [
+      {"key": "role", "label": "Role", "hint": "Who the AI should act as (expertise, perspective, tone)."},
+      {"key": "task", "label": "Task", "hint": "The specific deliverable, starting with an action verb."},
+      {"key": "context", "label": "Context", "hint": "Facts the model cannot know: entity, period, data, the question. [Square brackets] are placeholders to fill in."},
+      {"key": "constraints", "label": "Constraints", "hint": "Limits and rules: law applicable, materiality, word limits, citation discipline, confidentiality."},
+      {"key": "examples", "label": "Examples", "hint": "A sample input/output that shows the expected style (few-shot)."},
+      {"key": "format", "label": "Format", "hint": "Exact shape of the output: table, memo, working paper, marking scheme."}
+    ]
+  },
+  "phases": [
+    {
+      "name": "Student",
+      "code": "STU",
+      "description": "CA students: exam preparation at every level and practical work during articleship.",
+      "subphases": [
+        {
+          "name": "Exam Preparation",
+          "code": "EXP",
+          "description": "AI as personal tutor, question setter, examiner and study coach.",
+          "groups": [
+            {"name": "All Levels", "description": "Study strategy, learning skills, evaluation, revision, exam technique and wellbeing for any level."},
+            {"name": "Foundation", "description": "Accounting, Business Laws, Quantitative Aptitude, Business Economics."},
+            {"name": "Intermediate", "description": "Group I: Advanced Accounting, Corporate & Other Laws, Taxation. Group II: Cost & Management Accounting, Auditing & Ethics, FM & SM."},
+            {"name": "Final", "description": "Group I: FR, AFM, Advanced Auditing. Group II: DT & International Tax, Indirect Tax, Integrated Business Solutions."}
+          ]
+        },
+        {
+          "name": "Articleship",
+          "code": "ART",
+          "description": "Practical assignments as an article assistant, with a learning lens that links work to exams.",
+          "groups": [
+            {"name": "Audit & Assurance", "description": "Statutory, internal, tax and stock audit field work."},
+            {"name": "Taxation", "description": "Income tax, TDS and GST compliance work."},
+            {"name": "Corporate & Secretarial", "description": "ROC filings and Companies Act compliance."},
+            {"name": "Professional Skills", "description": "Client communication, Excel/analytics, learning diary."}
+          ]
+        }
+      ]
+    },
+    {
+      "name": "Member",
+      "code": "MEM",
+      "description": "Qualified Chartered Accountants in practice or in industry.",
+      "subphases": [
+        {
+          "name": "Practice",
+          "code": "PRC",
+          "description": "Members in practice: assurance, taxation, regulatory, technology risk and advisory.",
+          "groups": [
+            {"name": "Assurance", "description": "Statutory audit, KAMs, going concern, quality management."},
+            {"name": "Taxation", "description": "Direct tax, GST, transfer pricing, notices and structuring."},
+            {"name": "Corporate & Regulatory", "description": "Companies Act, SEBI LODR, FEMA, due diligence, valuation."},
+            {"name": "Technology & Risk", "description": "IS audit, cybersecurity, data privacy, forensic."},
+            {"name": "Advisory", "description": "Consulting, virtual CFO, startups, ESG."}
+          ]
+        },
+        {
+          "name": "Industry",
+          "code": "IND",
+          "description": "Members in industry: CFO office, controllership, FP&A, treasury, compliance and risk.",
+          "groups": [
+            {"name": "Financial Reporting & Close", "description": "Month-end close, Ind AS, consolidation, board and audit committee reporting."},
+            {"name": "FP&A, Budgeting & Costing", "description": "Budgets, variance analysis, costing, pricing and capex."},
+            {"name": "Treasury & Capital Markets", "description": "Working capital, fund raising, listed-entity compliance, IPO readiness."},
+            {"name": "Tax & Compliance", "description": "Compliance calendar, TDS and GST in business operations."},
+            {"name": "Technology, Risk & Governance", "description": "Internal controls, fraud risk, ERP, data privacy, AI governance."},
+            {"name": "Strategy & Transactions", "description": "Make-vs-buy, M&A screening and strategic decisions."}
+          ]
+        }
+      ]
+    }
+  ],
+  "activities": [
+    {"code": "PLN", "name": "Plan"},
+    {"code": "LRN", "name": "Learn"},
+    {"code": "PRA", "name": "Practise"},
+    {"code": "EVL", "name": "Get evaluated"},
+    {"code": "DGN", "name": "Diagnose"},
+    {"code": "REM", "name": "Remediate"},
+    {"code": "REV", "name": "Revise"},
+    {"code": "TEC", "name": "Exam technique"},
+    {"code": "WEL", "name": "Wellbeing"},
+    {"code": "DRF", "name": "Draft"},
+    {"code": "CMP", "name": "Compute"},
+    {"code": "RVW", "name": "Review"},
+    {"code": "CHK", "name": "Check compliance"},
+    {"code": "ANL", "name": "Analyse"},
+    {"code": "COM", "name": "Communicate"}
+  ],
+  "modes": [
+    {"code": "ZS", "name": "Zero-shot", "description": "Direct instruction with full RTCCEF structure. Best for drafting, summarising, explaining."},
+    {"code": "COT", "name": "CoT", "description": "Chain of Thought: named expert steps, reasoning shown, then the answer. Best for computations, compliance checks, evaluation."},
+    {"code": "TOT", "name": "ToT", "description": "Tree of Thoughts: branch into options, evaluate, prune, expand, select. Best for planning, strategy, options with trade-offs."},
+    {"code": "CHN", "name": "Chain", "description": "Multi-role prompt chain: one stage's output feeds the next, as a team would work."}
+  ],
+  "modules": [
+    {"code": "CONF", "name": "Confidentiality", "text": "All client names, PAN, GSTIN, Aadhaar, bank details and other identifiers have been masked. Do not ask for them or try to infer them."},
+    {"code": "CITE", "name": "Citation discipline", "text": "Cite the specific section, rule, standard or regulation for every conclusion. Never invent case laws, circulars or notification numbers; where you are unsure, write 'VERIFY' against that point."},
+    {"code": "JUR", "name": "Jurisdiction & period", "text": "Apply Indian law as applicable for [period / tax year / financial year]. Where the Income-tax Act, 1961 or the Income-tax Act, 2025 could apply, state which Act applies and why, and give corresponding section references where useful."},
+    {"code": "AMD", "name": "Exam applicability", "text": "Apply only the law, standards and amendments that ICAI has notified as applicable for the [month year] attempt. If you are unsure whether an amendment applies to that attempt, flag it instead of assuming."},
+    {"code": "STRICT", "name": "Strict examiner", "text": "Mark strictly as in the actual ICAI examination. Do not be generous, and explain every mark deducted."},
+    {"code": "TUTOR", "name": "Tutor mode", "text": "Do not give the full solution straight away. Give one hint at a time and ask me a guiding question; reveal the full solution only after I have attempted it or asked three times."},
+    {"code": "VERIFY", "name": "Calculation check", "text": "Recompute every figure independently a second time and confirm all totals before presenting them."},
+    {"code": "REVIEW", "name": "Reviewer pass", "text": "After answering, review your own answer as a strict peer reviewer: list any errors, gaps or unstated assumptions, then give a corrected final version if needed."}
+  ]
+}

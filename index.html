@@ -1,0 +1,774 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>CRCO CA Prompt Repository</title>
+<link rel="icon" href="assets/favicon.ico" sizes="any">
+<link rel="icon" type="image/png" sizes="32x32" href="assets/favicon-32.png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#1f4e79">
+<meta name="application-name" content="CRCO CA Prompt Repository">
+<meta name="apple-mobile-web-app-title" content="CRCO Prompts">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<style>
+  :root {
+    --bg: #f5f7f3; --panel: #ffffff; --ink: #1c2430; --muted: #5d6877; --line: #e2e6ec;
+    --accent: #1f4e79; --accent-soft: #e8f0f8;
+    /* CA ribbon green (crcoca.in nav ribbon / CA logo tick) */
+    --green: #77be32; --green-dark: #3f7a12; --green-soft: #eef7e4; --green-line: #cfe6b6; --on-green: #10263b; --ph: #fff3cd; --ph-ink: #7a5a00;
+    --zs: #4a6fa5; --cot: #2e7d5b; --tot: #9a5b13; --chn: #7b3f8c;
+    --radius: 10px; --shadow: 0 1px 2px rgba(16,24,40,.06), 0 1px 3px rgba(16,24,40,.08);
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; font: 15px/1.5 "Segoe UI", system-ui, -apple-system, Roboto, Arial, sans-serif; background: var(--bg); color: var(--ink); }
+  header { background: var(--accent); color: #fff; padding: 16px 28px 14px; }
+  .brand { display: flex; align-items: center; gap: 12px; }
+  .logo { flex: none; background: #fff; border-radius: 8px; padding: 4px 6px; display: inline-flex; box-shadow: 0 1px 2px rgba(0,0,0,.15); }
+  .logo img { height: 38px; width: auto; display: block; }
+  .ribbon { background: var(--green); padding: 8px 28px; box-shadow: 0 2px 4px rgba(16,24,40,.12); }
+  .ribbon .row { display: flex; align-items: center; gap: 14px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto; }
+  header .row { display: flex; align-items: center; gap: 20px; flex-wrap: wrap; max-width: 1280px; margin: 0 auto; }
+  header h1 { margin: 0; font-size: 22px; font-weight: 650; letter-spacing: .2px; }
+  header .sub { font-size: 13px; opacity: .85; }
+  header .grow { flex: 1; }
+  #search { width: min(420px, 100%); padding: 8px 14px; border-radius: 8px; border: 1px solid #5f9e24; font-size: 14px; }
+  #search:focus { outline: 2px solid var(--accent); outline-offset: 1px; }
+  main { max-width: 1280px; margin: 0 auto; padding: 18px 28px 60px; }
+  .crumbs { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; font-size: 14px; margin-bottom: 14px; }
+  .crumbs a { color: var(--accent); text-decoration: none; cursor: pointer; }
+  .crumbs a:hover { text-decoration: underline; }
+  .crumbs .sep { color: var(--muted); }
+  .crumbs .here { font-weight: 600; }
+  .levelhead { font-size: 12px; text-transform: uppercase; letter-spacing: .8px; color: var(--green-dark); font-weight: 700; margin: 6px 0 8px; }
+  .tiles { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 12px; margin-bottom: 22px; }
+  .tile { background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: var(--radius); padding: 12px 16px 14px; cursor: pointer; box-shadow: var(--shadow); transition: border-color .15s, transform .15s; }
+  .tile:hover { border-color: var(--green); transform: translateY(-1px); }
+  .tile .t { font-weight: 620; font-size: 15px; }
+  .tile .c { font-size: 12px; color: var(--accent); font-weight: 600; margin-top: 2px; }
+  .tile .d { font-size: 13px; color: var(--muted); margin-top: 6px; }
+  .toolbar { display: flex; flex-wrap: wrap; gap: 14px; align-items: flex-start; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 14px; margin-bottom: 14px; }
+  .fgroup { display: flex; flex-wrap: wrap; gap: 6px; align-items: center; }
+  .fgroup .lbl { font-size: 12px; color: var(--muted); margin-right: 2px; text-transform: uppercase; letter-spacing: .6px; }
+  .chip { border: 1px solid var(--line); background: #fff; border-radius: 999px; padding: 3px 11px; font-size: 13px; cursor: pointer; color: var(--ink); }
+  .chip:hover { border-color: var(--green); }
+  .chip.on { background: var(--accent); border-color: var(--accent); color: #fff; }
+  .count { font-size: 13px; color: var(--muted); margin: 4px 0 10px; }
+  .agroup { margin-bottom: 10px; background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); }
+  .agroup[open] { padding-bottom: 12px; }
+  .ahead { font-size: 15px; font-weight: 650; color: var(--accent); display: flex; align-items: center; gap: 8px; padding: 10px 14px; cursor: pointer; list-style: none; border-bottom: 2px solid transparent; }
+  .ahead::-webkit-details-marker { display: none; }
+  .ahead::before { content: "▸"; color: var(--green-dark); font-size: 14px; width: 12px; transition: transform .15s; }
+  .agroup[open] > .ahead { border-bottom-color: var(--green); margin-bottom: 10px; }
+  .agroup[open] > .ahead::before { transform: rotate(90deg); }
+  .ahead:hover { background: var(--green-soft); border-radius: var(--radius); }
+  .acards { display: grid; gap: 10px; padding: 0 12px; }
+  .count { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 8px; }
+  .xc { display: inline-flex; gap: 6px; }
+  .ahead span { font-size: 12px; font-weight: 600; background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-line); border-radius: 999px; padding: 0 8px; }
+  .list { display: grid; gap: 10px; }
+  .card { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 12px 16px; cursor: pointer; box-shadow: var(--shadow); display: grid; grid-template-columns: 1fr auto; gap: 4px 14px; }
+  .card { border-left: 4px solid transparent; }
+  .card:hover { border-color: var(--green); border-left-color: var(--green); }
+  .card .title { font-weight: 620; }
+  .card .path { font-size: 12px; color: var(--muted); }
+  .card .sum { font-size: 13.5px; color: #3a4552; grid-column: 1 / -1; }
+  .badges { display: flex; gap: 6px; align-items: flex-start; flex-wrap: wrap; justify-content: flex-end; }
+  .badge { font-size: 11.5px; font-weight: 600; padding: 2px 8px; border-radius: 5px; background: var(--accent-soft); color: var(--accent); white-space: nowrap; }
+  .m-ZS { background: #e9eff8; color: var(--zs); } .m-COT { background: #e5f3ec; color: var(--cot); }
+  .m-TOT { background: #fbefdf; color: var(--tot); } .m-CHN { background: #f3e8f6; color: var(--chn); }
+  .empty { color: var(--muted); padding: 30px; text-align: center; background: var(--panel); border: 1px dashed var(--line); border-radius: var(--radius); }
+  .legend { display: grid; grid-template-columns: repeat(auto-fit, minmax(240px, 1fr)); gap: 10px; margin-top: 28px; }
+  .legend div { background: var(--panel); border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 14px; font-size: 13px; color: var(--muted); }
+  .legend b { display: block; margin-bottom: 2px; }
+  /* Detail overlay */
+  #overlay { position: fixed; inset: 0; background: rgba(15,23,32,.45); display: none; justify-content: flex-end; z-index: 10; }
+  #overlay.open { display: flex; }
+  #detail { width: min(860px, 100%); height: 100%; overflow-y: auto; background: var(--panel); padding: 22px 28px 40px; box-shadow: -4px 0 24px rgba(0,0,0,.15); border-top: 6px solid var(--green); }
+  #detail h2 { margin: 6px 0 4px; font-size: 21px; }
+  #detail .meta { font-size: 12.5px; color: var(--muted); }
+  #detail .close { float: right; border: 0; background: none; font-size: 26px; cursor: pointer; color: var(--muted); line-height: 1; }
+  .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin: 18px 0 14px; }
+  .tab { border: 0; background: none; padding: 8px 14px; cursor: pointer; font-size: 14px; color: var(--muted); border-bottom: 2px solid transparent; }
+  .tab.on { color: var(--accent); border-bottom: 3px solid var(--green); font-weight: 600; }
+  .part { border: 1px solid var(--line); border-left: 3px solid var(--green); border-radius: 8px; padding: 10px 14px; margin-bottom: 10px; }
+  .part .h { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .7px; margin-bottom: 4px; }
+  .part .h small { text-transform: none; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .part ul, .part ol { margin: 4px 0; padding-left: 20px; }
+  pre.prompt { white-space: pre-wrap; word-wrap: break-word; background: #f8fafc; border: 1px solid var(--line); border-radius: 8px; padding: 14px 16px; font: 13.5px/1.55 Consolas, "Cascadia Mono", monospace; margin: 0; }
+  .ph { background: var(--ph); color: var(--ph-ink); border-radius: 3px; padding: 0 2px; }
+  .actions { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; }
+  .btn { border: 1px solid var(--accent); background: var(--accent); color: #fff; border-radius: 7px; padding: 7px 14px; font-size: 13.5px; cursor: pointer; }
+  .btn:hover:not(:disabled) { background: #173d60; }
+  .btn.ghost { background: #fff; color: var(--accent); }
+  .btn.ghost:hover:not(:disabled) { background: var(--green-soft); border-color: var(--green-dark); }
+  .btn:disabled { opacity: .45; cursor: not-allowed; }
+  .note { font-size: 12.5px; color: var(--muted); }
+  .similar a { display: block; color: var(--accent); cursor: pointer; font-size: 14px; padding: 3px 0; text-decoration: none; }
+  .similar a:hover { text-decoration: underline; }
+  #toast { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); background: #1c2430; color: #fff; padding: 9px 18px; border-radius: 8px; font-size: 14px; display: none; z-index: 20; }
+  footer a { color: var(--green-dark); font-weight: 600; }
+  footer { text-align: center; font-size: 12px; color: var(--muted); padding: 20px; border-top: 4px solid var(--green); background: #fff; }
+  /* Navigation */
+  .nav { display: flex; gap: 4px; }
+  .nav a { color: var(--on-green); text-decoration: none; padding: 7px 16px; border-radius: 7px; font-size: 14.5px; font-weight: 600; }
+  .nav a:hover { background: rgba(255,255,255,.35); }
+  .nav a.on { background: #fff; color: var(--accent); box-shadow: 0 1px 2px rgba(0,0,0,.12); }
+  [hidden] { display: none !important; }
+  /* Builder */
+  .bhead h2 { margin: 0 0 4px; font-size: 20px; }
+  .bhead { display: flex; gap: 16px; align-items: flex-start; justify-content: space-between; flex-wrap: wrap; margin-bottom: 14px; }
+  .banner { background: var(--green-soft); border: 1px solid var(--green-line); color: #24460a; border-radius: 8px; padding: 8px 12px; font-size: 13.5px; margin-bottom: 12px; }
+  .bgrid { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr); gap: 18px; align-items: start; }
+  .bf { background: var(--panel); border: 1px solid var(--line); border-left: 4px solid var(--green); border-radius: var(--radius); padding: 10px 14px 12px; margin: 0 0 12px; }
+  .bf select:focus, .bf input[type=text]:focus, .bf textarea:focus { outline: 2px solid var(--green); outline-offset: 0; border-color: var(--green-dark); }
+  .bf legend { font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .7px; padding: 0 4px; }
+  .bf legend small { text-transform: none; font-weight: 400; color: var(--muted); letter-spacing: 0; }
+  .bf label.sub { display: block; font-size: 12.5px; color: var(--muted); margin: 8px 0 3px; }
+  .bf select, .bf input[type=text], .bf textarea { width: 100%; font: inherit; font-size: 14px; border: 1px solid #cfd6df; border-radius: 7px; padding: 7px 9px; background: #fff; color: var(--ink); }
+  .bf textarea { resize: vertical; }
+  .bf select + input, .bf select + textarea { margin-top: 6px; }
+  .bf .inline { font-size: 12.5px; color: var(--muted); display: inline-flex; gap: 5px; align-items: center; margin-bottom: 6px; }
+  .checks { display: grid; grid-template-columns: repeat(auto-fill, minmax(230px, 1fr)); gap: 3px 12px; margin: 4px 0 8px; }
+  .checks label { font-size: 13px; display: flex; gap: 6px; align-items: flex-start; line-height: 1.35; cursor: pointer; }
+  .checks label input { margin-top: 2px; }
+  .checks .grp { grid-column: 1 / -1; font-size: 11.5px; color: var(--muted); text-transform: uppercase; letter-spacing: .6px; margin-top: 4px; }
+  details.bf summary { cursor: pointer; font-size: 12px; font-weight: 700; color: var(--accent); text-transform: uppercase; letter-spacing: .7px; }
+  .bout { position: sticky; top: 12px; background: var(--panel); border: 1px solid var(--line); border-top: 4px solid var(--green); border-radius: var(--radius); padding: 4px 16px 16px; max-height: calc(100vh - 24px); overflow-y: auto; }
+  .bout .tabs { margin-top: 6px; }
+  .rec { font-size: 10.5px; background: var(--green-soft); color: var(--green-dark); border: 1px solid var(--green-line); border-radius: 4px; padding: 1px 5px; margin-left: 5px; font-weight: 600; }
+  .warn { color: #8a5300; }
+  .explain { background: var(--green-soft); border-left: 3px solid var(--green); padding: 8px 12px; font-size: 13px; color: #3a4552; margin-top: 10px; border-radius: 0 6px 6px 0; }
+  @media (max-width: 960px) { .bgrid { grid-template-columns: 1fr; } .bout { position: static; max-height: none; } }
+  /* ---------- Responsive: phones, tablets, portrait and landscape ---------- */
+  .bjump { display: none; }
+  @media (max-width: 960px) {
+    .bjump:not([hidden]) { display: flex; position: fixed; left: 0; right: 0; bottom: 0; z-index: 9; gap: 8px; padding: 8px 12px calc(8px + env(safe-area-inset-bottom));
+      background: var(--green); box-shadow: 0 -2px 6px rgba(16,24,40,.15); }
+    .bjump .btn { flex: 1; }
+    #builderView { padding-bottom: 64px; }
+  }
+  @media (max-width: 640px) {
+    header, main, .ribbon { padding-left: 14px; padding-right: 14px; }
+    header { padding-top: 12px; padding-bottom: 10px; }
+    header h1 { font-size: 18px; }
+    header .sub { font-size: 12px; }
+    .logo img { height: 30px; }
+    .ribbon .row { gap: 8px; }
+    #search { width: 100%; }
+    .tiles { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+    .tile { padding: 9px 11px 10px; }
+    .tile .t { font-size: 14px; line-height: 1.3; }
+    .tile .d { display: none; }
+    .toolbar { padding: 10px; gap: 8px; }
+    .fgroup { flex-wrap: nowrap; overflow-x: auto; width: 100%; padding-bottom: 2px; scrollbar-width: none; }
+    .fgroup::-webkit-scrollbar { display: none; }
+    .fgroup .chip { flex: none; }
+    .card { grid-template-columns: 1fr; padding: 11px 13px; }
+    .badges { justify-content: flex-start; }
+    .acards { padding: 0 8px; }
+    #detail { padding: 16px 16px 32px; }
+    #detail h2 { font-size: 19px; }
+    .actions .btn { flex: 1 1 auto; text-align: center; }
+    .bhead { margin-bottom: 10px; }
+    .bf { padding: 8px 11px 10px; }
+    .checks { grid-template-columns: 1fr; }
+    pre.prompt { font-size: 12.5px; padding: 12px; }
+  }
+  /* Phones held sideways: short screens, so keep the header slim */
+  @media (max-height: 500px) and (orientation: landscape) {
+    header { padding: 6px 20px; }
+    header h1 { font-size: 17px; }
+    header .sub { font-size: 11.5px; }
+    .brand { gap: 8px; }
+    .logo { padding: 2px 4px; }
+    .logo img { height: 24px; }
+    .ribbon { padding: 4px 20px; }
+    .nav a { padding: 5px 12px; }
+    #search { padding: 5px 12px; width: min(340px, 100%); }
+    .tiles { grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 8px; }
+    .tile .d { display: none; }
+    .bout { position: static; max-height: none; }
+    #detail { padding-top: 12px; }
+  }
+  /* Touch screens: bigger tap targets, and 16px inputs so iPhones do not zoom on focus */
+  @media (pointer: coarse) {
+    .chip { padding: 7px 13px; font-size: 14px; }
+    .ahead { padding: 13px 14px; }
+    .nav a { padding-top: 8px; padding-bottom: 8px; }
+    #search, .bf select, .bf input[type=text], .bf textarea { font-size: 16px; }
+    .checks label { padding: 4px 0; }
+    .similar a { padding: 7px 0; }
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <div class="brand">
+      <span class="logo"><img src="assets/ca-mark.png" alt="CA India"></span>
+      <div>
+        <h1>CRCO CA Prompt Repository</h1>
+        <div class="sub" id="stats">For internal training purposes | C Ramachandram &amp; Co., Chartered Accountants</div>
+      </div>
+    </div>
+  </div>
+</header>
+<div class="ribbon">
+  <div class="row">
+    <nav class="nav"><a href="#/" id="navRepo">Repository</a><a href="#/builder" id="navBuilder">RTCCEF Builder</a></nav>
+    <div class="grow"></div>
+    <input id="search" type="search" placeholder="Search prompts (title, topic, tag, role)…" autocomplete="off">
+  </div>
+</div>
+
+<main>
+ <section id="repoView">
+  <nav class="crumbs" id="crumbs"></nav>
+  <div id="levelhead" class="levelhead"></div>
+  <div class="tiles" id="tiles"></div>
+  <div class="toolbar" id="toolbar"></div>
+  <div class="count" id="count"></div>
+  <div class="list" id="list"></div>
+  <div class="legend" id="legend"></div>
+ </section>
+
+ <section id="builderView" hidden>
+  <div class="bhead">
+    <div>
+      <h2>RTCCEF Prompt Builder</h2>
+      <div class="note">Select the <b>Role, Task, Constraints and Format</b>, type the <b>Context and Examples</b>, and the builder writes the Zero-shot, CoT and ToT versions. Add resources to ground the answer.</div>
+    </div>
+    <button class="btn ghost" id="bReset" type="button">Start a new prompt</button>
+  </div>
+  <div id="bBanner" class="banner" hidden></div>
+  <div class="bgrid">
+    <form id="bForm" class="bcol" autocomplete="off" onsubmit="return false">
+      <fieldset class="bf"><legend>R · Role <small>(select, then edit if needed)</small></legend>
+        <select id="bRoleSel"></select>
+        <input type="text" id="bRole" placeholder="…or write your own role, e.g. a GST advisor to MSMEs">
+      </fieldset>
+      <fieldset class="bf"><legend>T · Task <small>(select, then edit if needed)</small></legend>
+        <label class="inline"><input type="checkbox" id="bAllTasks"> Show tasks for all roles</label>
+        <select id="bTaskSel"></select>
+        <textarea id="bTask" rows="2" placeholder="…or write your own task, starting with an action verb"></textarea>
+      </fieldset>
+      <fieldset class="bf"><legend>C · Context <small>(type your facts)</small></legend>
+        <textarea id="bContext" rows="6" placeholder="Entity / level and paper, period or attempt, the data, the question or document, what you have already tried…"></textarea>
+      </fieldset>
+      <fieldset class="bf"><legend>C · Constraints <small>(select any; add your own)</small></legend>
+        <div class="checks" id="bChecks"></div>
+        <textarea id="bConsCustom" rows="2" placeholder="Your own constraints, one per line"></textarea>
+      </fieldset>
+      <fieldset class="bf"><legend>E · Examples <small>(type or paste, optional)</small></legend>
+        <textarea id="bExamples" rows="3" placeholder="A sample question, a past ICAI answer, or a paragraph in your firm's style"></textarea>
+      </fieldset>
+      <fieldset class="bf"><legend>F · Format <small>(select, then edit if needed)</small></legend>
+        <select id="bFmtSel"></select>
+        <textarea id="bFormat" rows="2" placeholder="…or describe the output you want"></textarea>
+      </fieldset>
+      <details class="bf" id="bAdv"><summary>Reasoning settings: CoT steps and ToT branches</summary>
+        <label class="sub">CoT steps, one per line (filled from the task; edit freely)</label>
+        <textarea id="bSteps" rows="5"></textarea>
+        <label class="sub">ToT: what to branch into</label>
+        <input type="text" id="bBranches">
+        <label class="sub">ToT: evaluation criteria (separate with ;)</label>
+        <input type="text" id="bCriteria">
+      </details>
+      <fieldset class="bf"><legend>Resources / knowledge base <small>(optional: grounds the answer)</small></legend>
+        <textarea id="bRes" rows="3" placeholder="Links, ICAI study-material references, or extracts pasted from your notes / KB, one per line"></textarea>
+      </fieldset>
+    </form>
+    <div class="bout">
+      <div class="tabs" id="bTabs"></div>
+      <div id="bWarn" class="note"></div>
+      <pre class="prompt" id="bOut"></pre>
+      <div class="actions">
+        <button class="btn" id="bCopy" type="button">Copy prompt</button>
+        <button class="btn ghost" id="bDl" type="button">Download .txt</button>
+        <button class="btn ghost" id="bJson" type="button" title="Download this prompt as a JSON record you can add to data/prompts.json">Save as repository JSON</button>
+      </div>
+      <div class="explain" id="bExplain"></div>
+    </div>
+  </div>
+  <div class="bjump" id="bJump" hidden>
+    <button class="btn ghost" type="button" data-jump="form">↑ Edit fields</button>
+    <button class="btn ghost" type="button" data-jump="out">↓ See prompt</button>
+    <button class="btn" type="button" data-jump="copy">Copy</button>
+  </div>
+ </section>
+</main>
+<footer><a href="https://www.crcoca.in" target="_blank" rel="noopener">www.crcoca.in</a> · Curated by <a href="https://www.linkedin.com/in/kvijaysrinivas/" target="_blank" rel="noopener">CA Vijay Srinivas Kothapalli</a><br>AI output must be verified against current law and ICAI pronouncements.</footer>
+
+<div id="overlay"><aside id="detail"></aside></div>
+<div id="toast"></div>
+
+<script src="data/bundle.js"></script>
+<script>
+(function () {
+  "use strict";
+  var D = window.CAPR_DATA;
+  if (!D) { document.getElementById("stats").textContent = "data/bundle.js not found. Run: python tools/build_bundle.py"; return; }
+
+  var TAX = D.taxonomy, PROMPTS = D.prompts;
+  var MODES = {}; TAX.modes.forEach(function (m) { MODES[m.name] = m; });
+  var MODULES = {}; TAX.modules.forEach(function (m) { MODULES[m.code] = m; });
+  var LEVELS = ["phase", "subphase", "group", "domain"];
+  var LEVEL_LABEL = { phase: "Choose a phase", subphase: "Choose a sub-phase", group: "Choose a level / area", domain: "Choose a domain / paper" };
+  var state = { path: [], mode: "", activity: "", q: "" };
+  var openGroups = {}; // activity name -> true/false, as toggled by the user
+
+  var $ = function (id) { return document.getElementById(id); };
+  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"']/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]; }); }
+  function hl(s) { return esc(s).replace(/\[[^\]\n]*\]/g, function (m) { return '<span class="ph">' + m + "</span>"; }); }
+  function modeCode(name) { return (MODES[name] || {}).code || "ZS"; }
+
+  // ---------- taxonomy descriptions ----------
+  function describe(level, name, path) {
+    var ph, sp, g;
+    if (level === "phase") { ph = TAX.phases.find(function (x) { return x.name === name; }); return ph && ph.description; }
+    ph = TAX.phases.find(function (x) { return x.name === path[0]; }); if (!ph) return "";
+    if (level === "subphase") { sp = ph.subphases.find(function (x) { return x.name === name; }); return sp && sp.description; }
+    sp = ph.subphases.find(function (x) { return x.name === path[1]; }); if (!sp) return "";
+    if (level === "group") { g = sp.groups.find(function (x) { return x.name === name; }); return g && g.description; }
+    return "";
+  }
+  function orderOf(level, path) {
+    var ph, sp;
+    if (level === "phase") return TAX.phases.map(function (x) { return x.name; });
+    ph = TAX.phases.find(function (x) { return x.name === path[0]; });
+    if (level === "subphase") return ph ? ph.subphases.map(function (x) { return x.name; }) : [];
+    sp = ph && ph.subphases.find(function (x) { return x.name === path[1]; });
+    if (level === "group") return sp ? sp.groups.map(function (x) { return x.name; }) : [];
+    return null;
+  }
+
+  // ---------- prompt assembly (RTCCEF + reasoning mode) ----------
+  var TOT_DEFAULTS = {
+    prune: "Discard any branch scoring below 60% of the maximum total, and say why it was dropped.",
+    expand: "Develop each surviving branch two levels deeper: concrete actions, risks and mitigations. Let the other perspectives critique it; revise or drop it if a real flaw is found.",
+    select: "Compare the surviving paths and choose the best one (or a justified combination). Explain why the others lost."
+  };
+  var GENERIC_STEPS = ["Restate what is being asked and identify the key issue.", "List the relevant facts from the context and the applicable rules, standards or principles.",
+    "Apply the rules to the facts, one point at a time.", "Check the result for errors, gaps and unstated assumptions.", "Conclude clearly."];
+  var RES_RULES = "Use these sources as the primary basis for your answer and cite the source (by number or name) for each key point. " +
+    "If a link is given and you cannot open it, say so and ask me to paste the relevant extract instead of guessing. If the sources do not cover a point, say so explicitly.";
+
+  function cleanRole(r) { return String(r || "").trim().replace(/^you are\s+/i, "").replace(/\.\s*$/, ""); }
+  function numbered(arr, indent) { return arr.map(function (s, i) { return (indent || "") + (i + 1) + ". " + s; }).join("\n"); }
+
+  // spec: {role, task, context, constraints[], examples, format, steps[], tot{}, resources, totSteps: "prepare"|"expand"}
+  // code: ZS | COT | TOT | CHN
+  function buildPrompt(spec, code) {
+    var out = [], steps = (spec.steps || []).filter(Boolean), res = String(spec.resources || "").trim();
+    if (cleanRole(spec.role)) out.push("## ROLE\nYou are " + cleanRole(spec.role) + ".");
+    out.push("## TASK\n" + (String(spec.task || "").trim() || "[Describe the task]"));
+    out.push("## CONTEXT\n" + (String(spec.context || "").trim() || "[Add the facts, data and question here]"));
+    var cons = (spec.constraints || []).filter(Boolean);
+    if (cons.length) out.push("## CONSTRAINTS\n" + cons.map(function (c) { return "- " + c; }).join("\n"));
+    if (String(spec.examples || "").trim()) out.push("## EXAMPLES\n" + String(spec.examples).trim());
+    if (res) {
+      var lines = res.split(/\n+/).map(function (l) { return l.trim(); }).filter(Boolean);
+      out.push("## RESOURCES\n" + (lines.length > 1 ? numbered(lines) : lines[0]) + "\n\n" + RES_RULES);
+    }
+    if (code === "COT") {
+      if (!steps.length) steps = GENERIC_STEPS;
+      out.push("## REASONING (Chain of Thought)\nThink step by step. Work through these steps in order, showing your reasoning for each:\n" +
+        numbered(steps) + '\nAfter the steps, give the final answer under the heading "Answer".');
+    } else if (code === "TOT") {
+      var t = spec.tot || {}, r = "## REASONING (Tree of Thoughts)\n";
+      var criteria = (t.criteria && t.criteria.length ? t.criteria : ["accuracy", "completeness", "practicality", "risk"]).slice();
+      if (res) criteria.push("support from the provided resources");
+      var expand;
+      if (spec.totSteps === "expand" && steps.length) {
+        expand = (t.expand || "Develop each surviving branch in depth") + " by working through these steps for it:\n" +
+          steps.map(function (s, i) { return "   " + String.fromCharCode(97 + i) + ". " + s; }).join("\n") +
+          (t.expand ? "" : "\n   Let the other perspectives critique each branch; revise or drop it if a real flaw is found.");
+      } else {
+        if (steps.length) r += "First, prepare:\n" + numbered(steps) + "\n\nThen:\n";
+        expand = t.expand || TOT_DEFAULTS.expand;
+      }
+      r += "Step 1 – Branch: Generate " + (t.branches || "3 distinct approaches to the task") + ".\n";
+      r += "Step 2 – Evaluate: Score each branch from 1 to 10 on: " + criteria.join("; ") + ". Justify every score in one line.\n";
+      r += "Step 3 – Prune: " + (t.prune || TOT_DEFAULTS.prune) + "\n";
+      r += "Step 4 – Expand: " + expand + "\n";
+      r += "Step 5 – Select: " + (t.select || TOT_DEFAULTS.select);
+      out.push(r);
+    } else if (code === "CHN") {
+      out.push("## WORKFLOW (Prompt Chain)\nRun this as a chain. Complete one stage at a time, show its output under its own heading, and use it as the input for the next stage. Pause after each stage so I can confirm or correct before you continue.\n" +
+        steps.map(function (s, i) { return "Stage " + (i + 1) + " – " + s; }).join("\n"));
+    }
+    out.push("## OUTPUT FORMAT\n" + (String(spec.format || "").trim() || "[Describe the output you want]"));
+    return out.join("\n\n");
+  }
+
+  function moduleTexts(codes) { return (codes || []).filter(function (c) { return MODULES[c]; }).map(function (c) { return MODULES[c].text; }); }
+  function assemble(p) {
+    return buildPrompt({ role: p.role, task: p.task, context: p.context, constraints: (p.constraints || []).concat(moduleTexts(p.modules)),
+      examples: p.examples, format: p.format, steps: p.steps, tot: p.tot, totSteps: "prepare" }, modeCode(p.mode));
+  }
+
+  // ---------- filtering ----------
+  function inPath(p, path) { for (var i = 0; i < path.length; i++) if (p[LEVELS[i]] !== path[i]) return false; return true; }
+  function matchesQ(p, q) {
+    if (!q) return true;
+    var hay = [p.id, p.title, p.summary, p.domain, p.paper, p.group, p.role, p.task, p.activity, p.mode, (p.tags || []).join(" ")].join(" ").toLowerCase();
+    return q.toLowerCase().split(/\s+/).every(function (w) { return hay.indexOf(w) !== -1; });
+  }
+  function branch() { return PROMPTS.filter(function (p) { return inPath(p, state.path); }); }
+  function visible() {
+    return branch().filter(function (p) {
+      return (!state.mode || p.mode === state.mode) && (!state.activity || p.activity === state.activity) && matchesQ(p, state.q);
+    });
+  }
+
+  // ---------- rendering ----------
+  function render() {
+    // stats
+    $("stats").textContent = "For internal training purposes | C Ramachandram & Co., Chartered Accountants";
+    // crumbs
+    var c = ['<a data-depth="0">Home</a>'];
+    state.path.forEach(function (name, i) {
+      c.push('<span class="sep">›</span>');
+      c.push(i === state.path.length - 1 ? '<span class="here">' + esc(name) + "</span>" : '<a data-depth="' + (i + 1) + '">' + esc(name) + "</a>");
+    });
+    $("crumbs").innerHTML = c.join("");
+
+    // tiles for next level
+    var depth = state.path.length, tilesHtml = "", head = "";
+    if (depth < LEVELS.length) {
+      var level = LEVELS[depth], counts = {};
+      branch().forEach(function (p) { counts[p[level]] = (counts[p[level]] || 0) + 1; });
+      var names = orderOf(level, state.path) || Object.keys(counts).sort();
+      names = names.filter(function (n) { return counts[n]; });
+      if (level === "domain") {
+        // Exam papers sort by ICAI paper number; other domains alphabetically after them.
+        var key = function (n) { var p = PROMPTS.find(function (x) { return inPath(x, state.path) && x.domain === n && x.paper; }); return p ? "0" + p.paper : "1" + n; };
+        names.sort(function (a, b) { return key(a).localeCompare(key(b), undefined, { numeric: true }); });
+      }
+      head = LEVEL_LABEL[level];
+      tilesHtml = names.map(function (n) {
+        var d = describe(level, n, state.path) || "";
+        if (level === "domain") {
+          var paper = (PROMPTS.find(function (p) { return inPath(p, state.path) && p.domain === n && p.paper; }) || {}).paper;
+          if (paper) d = paper;
+        }
+        return '<div class="tile" data-go="' + esc(n) + '"><div class="t">' + esc(n) + '</div><div class="c">' + counts[n] + " prompt" + (counts[n] > 1 ? "s" : "") + "</div>" + (d ? '<div class="d">' + esc(d) + "</div>" : "") + "</div>";
+      }).join("");
+    }
+    $("levelhead").textContent = head;
+    $("tiles").innerHTML = tilesHtml;
+    $("tiles").style.display = tilesHtml ? "" : "none";
+
+    // filter chips (only values present in branch)
+    var b = branch(), modesIn = {}, actsIn = {};
+    b.forEach(function (p) { modesIn[p.mode] = 1; actsIn[p.activity] = 1; });
+    var mHtml = '<div class="fgroup"><span class="lbl">Mode</span>' + chip("mode", "", "All") +
+      TAX.modes.filter(function (m) { return modesIn[m.name]; }).map(function (m) { return chip("mode", m.name, m.name); }).join("") + "</div>";
+    var aHtml = '<div class="fgroup"><span class="lbl">Activity</span>' + chip("activity", "", "All") +
+      TAX.activities.filter(function (a) { return actsIn[a.name]; }).map(function (a) { return chip("activity", a.name, a.name); }).join("") + "</div>";
+    $("toolbar").innerHTML = mHtml + aHtml;
+
+    // list
+    var v = visible();
+    var where = state.path.length ? state.path.join(" › ") : "all phases";
+    $("count").textContent = v.length + " of " + b.length + " prompts in " + where + (state.q ? ' matching "' + state.q + '"' : "");
+    // Group prompt cards by activity, in the taxonomy's activity order.
+    var groupsHtml = TAX.activities.map(function (a) {
+      var items = v.filter(function (p) { return p.activity === a.name; });
+      if (!items.length) return "";
+      // Collapsed by default; open when the user opened it, or when searching / filtering by activity.
+      var open = openGroups[a.name] != null ? openGroups[a.name] : !!(state.q || state.activity);
+      return '<details class="agroup" data-act="' + esc(a.name) + '"' + (open ? " open" : "") + '><summary class="ahead">' + esc(a.name) +
+        ' <span>' + items.length + '</span></summary><div class="acards">' + items.map(cardHtml).join("") + "</div></details>";
+    }).join("");
+    $("count").innerHTML = esc($("count").textContent) + ' <span class="xc"><button type="button" class="chip" data-xall="1">Expand all</button><button type="button" class="chip" data-xall="0">Collapse all</button></span>';
+    $("list").innerHTML = v.length ? groupsHtml : '<div class="empty">No prompts match. Clear the search or filters.</div>';
+
+    // legend (home only)
+    $("legend").innerHTML = depth === 0 ? TAX.modes.map(function (m) {
+      return '<div><b><span class="badge m-' + m.code + '">' + esc(m.name) + "</span></b>" + esc(m.description) + "</div>";
+    }).join("") : "";
+  }
+  function chip(kind, value, label) {
+    return '<button class="chip' + (state[kind] === value ? " on" : "") + '" data-kind="' + kind + '" data-val="' + esc(value) + '">' + esc(label) + "</button>";
+  }
+  function cardHtml(p) {
+    var path = [p.phase, p.subphase, p.group, p.domain].join(" › ");
+    return '<div class="card" data-id="' + esc(p.id) + '"><div><div class="title">' + esc(p.title) + '</div><div class="path">' + esc(path) + "</div></div>" +
+      '<div class="badges"><span class="badge m-' + modeCode(p.mode) + '">' + esc(p.mode) + '</span><span class="badge">' + esc(p.activity) + "</span></div>" +
+      '<div class="sum">' + esc(p.summary) + "</div></div>";
+  }
+
+  // ---------- detail panel ----------
+  var current = null, tab = "parts";
+  function openDetail(id) {
+    current = PROMPTS.find(function (p) { return p.id === id; });
+    if (!current) return;
+    tab = "parts";
+    renderDetail();
+    $("overlay").classList.add("open");
+    setHash();
+  }
+  function closeDetail() { current = null; $("overlay").classList.remove("open"); setHash(); }
+  function renderDetail() {
+    var p = current, code = modeCode(p.mode);
+    var h = '<button class="close" title="Close (Esc)" data-close="1">×</button>';
+    h += '<div class="badges" style="justify-content:flex-start"><span class="badge m-' + code + '">' + esc(p.mode) + '</span><span class="badge">' + esc(p.activity) + "</span></div>";
+    h += "<h2>" + esc(p.title) + "</h2>";
+    h += '<div class="meta">' + esc([p.phase, p.subphase, p.group, p.domain].join(" › ")) + (p.paper ? " · " + esc(p.paper) : "") + "</div>";
+    h += '<div class="meta">ID ' + esc(p.id) + " · v" + esc(p.version) + " · law as of " + esc(p.law_as_of) + "</div>";
+    h += '<p style="margin:12px 0 0">' + esc(p.summary) + "</p>";
+    h += '<div class="actions"><button class="btn" data-copy="1">Copy full prompt</button><button class="btn ghost" data-dl="1">Download .txt</button>' +
+      '<a class="btn ghost" style="text-decoration:none" href="#/builder?from=' + encodeURIComponent(p.id) + '">Customise in builder</a></div>';
+    h += '<div class="note">Fill in the <span class="ph">[highlighted placeholders]</span> before using the prompt.</div>';
+    h += '<div class="tabs"><button class="tab' + (tab === "parts" ? " on" : "") + '" data-tab="parts">RTCCEF breakdown</button><button class="tab' + (tab === "full" ? " on" : "") + '" data-tab="full">Full prompt</button></div>';
+    if (tab === "full") {
+      h += '<pre class="prompt">' + hl(assemble(p)) + "</pre>";
+    } else {
+      h += part("R", "Role", "You are " + p.role + ".");
+      h += part("T", "Task", p.task);
+      h += part("C", "Context", p.context, "type your facts here");
+      var cons = (p.constraints || []).map(function (c) { return "<li>" + hl(c) + "</li>"; });
+      (p.modules || []).forEach(function (c) { if (MODULES[c]) cons.push("<li><b>" + esc(MODULES[c].name) + ":</b> " + hl(MODULES[c].text) + "</li>"); });
+      h += '<div class="part"><div class="h">C · Constraints</div>' + (cons.length ? "<ul>" + cons.join("") + "</ul>" : '<span class="note">None</span>') + "</div>";
+      h += part("E", "Examples", p.examples || "None (optional: paste a sample that shows the style you want).", "optional few-shot sample");
+      h += reasoningPart(p, code);
+      h += part("F", "Format", p.format);
+    }
+    var sim = PROMPTS.filter(function (x) { return x.id !== p.id && x.group === p.group && x.subphase === p.subphase && (x.domain === p.domain || x.activity === p.activity); }).slice(0, 6);
+    if (sim.length) h += '<h3 style="margin-top:22px;font-size:15px">Related prompts</h3><div class="similar">' + sim.map(function (x) { return '<a data-id="' + esc(x.id) + '">' + esc(x.title) + ' <span class="note">(' + esc(x.mode) + ")</span></a>"; }).join("") + "</div>";
+    $("detail").innerHTML = h;
+    $("detail").scrollTop = 0;
+  }
+  function part(letter, name, text, sub) {
+    return '<div class="part"><div class="h">' + letter + " · " + name + (sub ? " <small>(" + sub + ")</small>" : "") + "</div>" + hl(text) + "</div>";
+  }
+  function reasoningPart(p, code) {
+    var s = p.steps || [], t = p.tot || {}, body = "";
+    if (code === "ZS") body = '<span class="note">Zero-shot: direct instruction, no explicit reasoning steps.</span>';
+    if (code === "COT" || code === "CHN") body = "<ol>" + s.map(function (x) { return "<li>" + hl(x) + "</li>"; }).join("") + "</ol>";
+    if (code === "TOT") {
+      body = (s.length ? "<b>Prepare:</b><ol>" + s.map(function (x) { return "<li>" + hl(x) + "</li>"; }).join("") + "</ol>" : "") +
+        "<ol><li><b>Branch:</b> " + esc(t.branches) + "</li><li><b>Evaluate on:</b> " + esc((t.criteria || []).join("; ")) + "</li><li><b>Prune:</b> " + esc(t.prune) + "</li><li><b>Expand:</b> " + esc(t.expand) + "</li><li><b>Select:</b> " + esc(t.select) + "</li></ol>";
+    }
+    var label = { ZS: "Reasoning · Zero-shot", COT: "Reasoning · Chain of Thought steps", TOT: "Reasoning · Tree of Thoughts", CHN: "Workflow · Prompt chain stages" }[code];
+    return '<div class="part"><div class="h">' + label + "</div>" + body + "</div>";
+  }
+
+  // ---------- utilities ----------
+  function toast(msg) { var t = $("toast"); t.textContent = msg; t.style.display = "block"; clearTimeout(toast._t); toast._t = setTimeout(function () { t.style.display = "none"; }, 1800); }
+  function copyText(text) {
+    if (navigator.clipboard && window.isSecureContext) return navigator.clipboard.writeText(text).then(function () { toast("Prompt copied"); }, fallback);
+    fallback();
+    function fallback() { var ta = document.createElement("textarea"); ta.value = text; document.body.appendChild(ta); ta.select(); try { document.execCommand("copy"); toast("Prompt copied"); } catch (e) { toast("Copy failed: select the text manually"); } ta.remove(); }
+  }
+  function download(name, text) { var a = document.createElement("a"); a.href = URL.createObjectURL(new Blob([text], { type: "text/plain;charset=utf-8" })); a.download = name; a.click(); setTimeout(function () { URL.revokeObjectURL(a.href); }, 500); }
+
+  // =====================================================================
+  // PHASE 2: RTCCEF BUILDER
+  // =====================================================================
+  var LIB = D.libraries || { categories: [], roles: [], tasks: [], constraints: [], formats: [] };
+  var STORE = "capr.builder.v1";
+  var MODE_TABS = [{ code: "ZS", name: "Zero-shot" }, { code: "COT", name: "CoT" }, { code: "TOT", name: "ToT" }];
+  var EXPLAIN = {
+    ZS: "<b>Zero-shot</b> = your six RTCCEF parts assembled into one clear instruction, with no explicit reasoning steps. Best for drafting, explaining and summarising.",
+    COT: "<b>CoT</b> = Zero-shot + the task's expert steps + “show your reasoning for each step, then give the answer”. Edit the steps under <i>Reasoning settings</i>.",
+    TOT: "<b>ToT</b> = CoT + branching: generate options, score them on the criteria, prune the weak ones, expand each surviving branch through the CoT steps, then select the best."
+  };
+  function byId(arr, id) { for (var i = 0; i < arr.length; i++) if (arr[i].id === id) return arr[i]; return null; }
+  function blankB() { return { roleSel: "", role: "", allTasks: false, taskSel: "", task: "", context: "", checks: [], consCustom: "", examples: "",
+    fmtSel: "", format: "", steps: "", branches: "", criteria: "", totExtra: {}, res: "", mode: "COT", rec: "", from: "" }; }
+  function loadB() { try { var s = JSON.parse(localStorage.getItem(STORE) || "null"); return s ? Object.assign(blankB(), s) : blankB(); } catch (e) { return blankB(); } }
+  function saveB() { try { localStorage.setItem(STORE, JSON.stringify(B)); } catch (e) { /* storage unavailable: builder still works */ } }
+  var B = loadB(), bReady = false;
+
+  function optgroups(items, catOf, allow) {
+    return LIB.categories.map(function (cat) {
+      if (allow && allow.indexOf(cat) === -1) return "";
+      var xs = items.filter(function (x) { return catOf(x) === cat; });
+      return xs.length ? '<optgroup label="' + esc(cat) + '">' + xs.map(function (x) { return '<option value="' + esc(x.id) + '">' + esc(x.name) + "</option>"; }).join("") + "</optgroup>" : "";
+    }).join("");
+  }
+  function initBuilder() {
+    if (bReady) return; bReady = true;
+    $("bRoleSel").innerHTML = '<option value="">— Select a role (or write your own below) —</option>' + optgroups(LIB.roles, function (r) { return r.categories[0]; });
+    $("bFmtSel").innerHTML = '<option value="">— Select a format (or write your own below) —</option>' + LIB.formats.map(function (f) { return '<option value="' + esc(f.id) + '">' + esc(f.name) + "</option>"; }).join("");
+    var chk = function (val, label, title) { return '<label title="' + esc(title) + '"><input type="checkbox" value="' + esc(val) + '"><span>' + label + "</span></label>"; };
+    $("bChecks").innerHTML = '<div class="grp">Standard modules</div>' + TAX.modules.map(function (m) { return chk("M:" + m.code, "<b>" + esc(m.name) + "</b>", m.text); }).join("") +
+      '<div class="grp">Additional constraints</div>' + LIB.constraints.map(function (k) { return chk("K:" + k.id, hl(k.text), k.text); }).join("");
+
+    $("bForm").addEventListener("change", onBChange);
+    $("bForm").addEventListener("input", function (e) { if (e.target.tagName !== "SELECT" && e.target.type !== "checkbox") { readForm(); refresh(); } });
+    $("bTabs").addEventListener("click", function (e) { var t = e.target.closest("[data-mode]"); if (t) { B.mode = t.dataset.mode; saveB(); renderOut(); } });
+    $("bCopy").addEventListener("click", function () { copyText(currentOut()); });
+    $("bDl").addEventListener("click", function () { download("rtccef-prompt-" + B.mode.toLowerCase() + ".txt", currentOut() + "\n"); });
+    $("bJson").addEventListener("click", saveJson);
+    $("bJump").addEventListener("click", function (e) {
+      var t = e.target.closest("[data-jump]"); if (!t) return;
+      if (t.dataset.jump === "copy") copyText(currentOut());
+      else (t.dataset.jump === "out" ? document.querySelector(".bout") : $("bForm")).scrollIntoView({ behavior: "smooth", block: "start" });
+    });
+    $("bReset").addEventListener("click", function () { B = blankB(); saveB(); writeForm(); renderOut(); toast("Builder cleared"); });
+  }
+  function onBChange(e) {
+    var id = e.target.id;
+    if (id === "bRoleSel") {
+      var r = byId(LIB.roles, e.target.value); B.roleSel = e.target.value;
+      if (r) B.role = r.text;
+      $("bRole").value = B.role; taskOptions();
+    } else if (id === "bAllTasks") { B.allTasks = e.target.checked; taskOptions(); }
+    else if (id === "bTaskSel") { applyTask(e.target.value); return; }
+    else if (id === "bFmtSel") { var f = byId(LIB.formats, e.target.value); B.fmtSel = e.target.value; if (f) { B.format = f.text; $("bFormat").value = f.text; } }
+    readForm(); refresh();
+  }
+  function taskOptions() {
+    var role = byId(LIB.roles, B.roleSel), allow = (!B.allTasks && role) ? role.categories.concat(["General"]) : null;
+    $("bTaskSel").innerHTML = '<option value="">— Select a task (or write your own below) —</option>' + optgroups(LIB.tasks, function (t) { return t.category; }, allow);
+    $("bTaskSel").value = B.taskSel;
+  }
+  function applyTask(id) {
+    var t = byId(LIB.tasks, id); B.taskSel = id;
+    if (t) {
+      B.task = t.text; B.steps = t.steps.join("\n");
+      B.branches = t.tot ? t.tot.branches : ""; B.criteria = t.tot ? t.tot.criteria.join("; ") : "";
+      B.totExtra = t.tot ? { prune: t.tot.prune, expand: t.tot.expand, select: t.tot.select } : {};
+      var f = t.format && byId(LIB.formats, t.format);
+      if (f) { B.fmtSel = f.id; B.format = f.text; }
+      B.rec = t.recommended; B.mode = modeCode(t.recommended);
+    }
+    writeForm(); saveB(); renderOut();
+  }
+  function writeForm() {
+    $("bRoleSel").value = B.roleSel; $("bRole").value = B.role; $("bAllTasks").checked = B.allTasks; taskOptions();
+    $("bTask").value = B.task; $("bContext").value = B.context; $("bConsCustom").value = B.consCustom; $("bExamples").value = B.examples;
+    $("bFmtSel").value = B.fmtSel; $("bFormat").value = B.format; $("bSteps").value = B.steps; $("bBranches").value = B.branches;
+    $("bCriteria").value = B.criteria; $("bRes").value = B.res;
+    Array.prototype.forEach.call($("bChecks").querySelectorAll("input"), function (i) { i.checked = B.checks.indexOf(i.value) !== -1; });
+    var p = B.from && byId(PROMPTS, B.from);
+    $("bBanner").hidden = !p;
+    if (p) $("bBanner").innerHTML = "Loaded from the repository: <b>" + esc(p.title) + "</b> (" + esc(p.id) + "). Replace the <span class=\"ph\">[placeholders]</span> in Context with your facts, adjust anything else, then copy the version you need.";
+  }
+  function readForm() {
+    B.role = $("bRole").value; B.task = $("bTask").value; B.context = $("bContext").value; B.consCustom = $("bConsCustom").value;
+    B.examples = $("bExamples").value; B.format = $("bFormat").value; B.steps = $("bSteps").value; B.branches = $("bBranches").value;
+    B.criteria = $("bCriteria").value; B.res = $("bRes").value;
+    B.checks = Array.prototype.filter.call($("bChecks").querySelectorAll("input"), function (i) { return i.checked; }).map(function (i) { return i.value; });
+    if (B.roleSel && byId(LIB.roles, B.roleSel) && byId(LIB.roles, B.roleSel).text !== B.role) { B.roleSel = ""; $("bRoleSel").value = ""; }
+  }
+  function refresh() { saveB(); renderOut(); }
+  function lines(s) { return String(s || "").split(/\n+/).map(function (x) { return x.trim(); }).filter(Boolean); }
+  function specB() {
+    var cons = B.checks.map(function (v) {
+      if (v.indexOf("M:") === 0) return MODULES[v.slice(2)] ? MODULES[v.slice(2)].text : "";
+      var k = byId(LIB.constraints, v.slice(2)); return k ? k.text : "";
+    }).concat(lines(B.consCustom));
+    var x = B.totExtra || {};
+    return { role: B.role, task: B.task, context: B.context, constraints: cons, examples: B.examples, format: B.format, steps: lines(B.steps),
+      tot: { branches: B.branches.trim(), criteria: B.criteria.split(";").map(function (c) { return c.trim(); }).filter(Boolean), prune: x.prune, expand: x.expand, select: x.select },
+      resources: B.res, totSteps: "expand" };
+  }
+  function currentOut() { return buildPrompt(specB(), B.mode); }
+  function renderOut() {
+    var rec = B.rec ? modeCode(B.rec) : "";
+    $("bTabs").innerHTML = MODE_TABS.map(function (m) {
+      return '<button class="tab' + (B.mode === m.code ? " on" : "") + '" type="button" data-mode="' + m.code + '">' + m.name + (rec === m.code ? '<span class="rec">recommended</span>' : "") + "</button>";
+    }).join("");
+    var text = currentOut();
+    $("bOut").innerHTML = hl(text);
+    var ph = {}, list = text.match(/\[[^\]\n]*\]/g) || [];
+    list.forEach(function (x) { ph[x] = 1; });
+    var keys = Object.keys(ph);
+    $("bWarn").innerHTML = keys.length ? '<span class="warn">⚠ ' + keys.length + " placeholder" + (keys.length > 1 ? "s" : "") + " still to fill: " +
+      keys.slice(0, 4).map(esc).join(", ") + (keys.length > 4 ? " …" : "") + "</span>" : "✓ No placeholders left to fill.";
+    var ex = EXPLAIN[B.mode] || "";
+    if (B.mode === "TOT") ex += String(B.res).trim() ? " Resources are attached, so each branch is also scored on <i>support from the provided resources</i>." : " Add resources (links or KB extracts) to ground every branch in your sources.";
+    else if (String(B.res).trim()) ex += " Resources are attached as a grounding section; the model must cite them.";
+    $("bExplain").innerHTML = ex;
+  }
+  function loadFrom(id) {
+    var p = byId(PROMPTS, id); if (!p) return;
+    B = blankB();
+    B.role = cleanRole(p.role); B.task = p.task; B.context = p.context;
+    B.checks = (p.modules || []).map(function (c) { return "M:" + c; });
+    B.consCustom = (p.constraints || []).join("\n"); B.examples = p.examples || ""; B.format = p.format;
+    B.steps = (p.steps || []).join("\n");
+    if (p.tot) { B.branches = p.tot.branches; B.criteria = (p.tot.criteria || []).join("; "); B.totExtra = { prune: p.tot.prune, select: p.tot.select }; }
+    B.rec = p.mode === "Chain" ? "CoT" : p.mode; B.mode = modeCode(B.rec); B.from = p.id;
+    saveB();
+  }
+  function saveJson() {
+    var s = specB(), modeName = { ZS: "Zero-shot", COT: "CoT", TOT: "ToT" }[B.mode];
+    var rec = {
+      id: "NEW-" + new Date().toISOString().slice(0, 10).replace(/-/g, ""), title: "[Title]", summary: "[One-line summary]",
+      phase: "[Student / Member]", subphase: "[Exam Preparation / Articleship / Practice / Industry]", group: "[group from taxonomy.json]",
+      domain: "[domain]", paper: "", activity: "[activity]", mode: modeName,
+      role: cleanRole(B.role), task: B.task.trim(), context: B.context.trim(),
+      constraints: B.checks.filter(function (v) { return v.indexOf("K:") === 0; }).map(function (v) { return (byId(LIB.constraints, v.slice(2)) || {}).text; }).filter(Boolean).concat(lines(B.consCustom)),
+      examples: B.examples.trim(), format: B.format.trim(), steps: s.steps,
+      tot: B.mode === "TOT" ? { branches: s.tot.branches || "3 distinct approaches to the task", criteria: s.tot.criteria.length ? s.tot.criteria : ["accuracy", "completeness", "practicality", "risk"],
+        prune: s.tot.prune || TOT_DEFAULTS.prune, expand: s.tot.expand || TOT_DEFAULTS.expand, select: s.tot.select || TOT_DEFAULTS.select } : null,
+      modules: B.checks.filter(function (v) { return v.indexOf("M:") === 0; }).map(function (v) { return v.slice(2); }),
+      related: B.from ? [B.from] : [], tags: [], law_as_of: new Date().toISOString().slice(0, 7), version: "1.0"
+    };
+    download("prompt-" + rec.id + ".json", JSON.stringify(rec, null, 2) + "\n");
+    toast("JSON saved: fill the [ ] fields, then add it to data/prompts.json");
+  }
+  function showView(v) {
+    $("repoView").hidden = v !== "repo"; $("builderView").hidden = v !== "builder"; $("search").hidden = v !== "repo";
+    $("navRepo").classList.toggle("on", v === "repo"); $("navBuilder").classList.toggle("on", v === "builder");
+    $("bJump").hidden = v !== "builder";
+  }
+
+  // ---------- routing (#/Student/Exam Preparation/...?p=ID, #/builder?from=ID) ----------
+  var silent = false;
+  function setHash() {
+    var h = "#/" + state.path.map(encodeURIComponent).join("/") + (current ? "?p=" + encodeURIComponent(current.id) : "");
+    if (location.hash !== h) { silent = true; location.hash = h; }
+  }
+  function readHash() {
+    var h = decodeURIComponent(location.hash.replace(/^#\/?/, "")), id = null, qi = h.indexOf("?p=");
+    if (h.indexOf("builder") === 0) {
+      current = null; $("overlay").classList.remove("open");
+      var m = h.match(/\?from=(.+)$/);
+      if (m) { loadFrom(m[1]); history.replaceState(null, "", "#/builder"); }
+      showView("builder"); initBuilder(); writeForm(); renderOut(); window.scrollTo(0, 0);
+      return;
+    }
+    showView("repo");
+    if (qi !== -1) { id = h.slice(qi + 3); h = h.slice(0, qi); }
+    state.path = h ? h.split("/").filter(Boolean).slice(0, LEVELS.length) : [];
+    state.mode = ""; state.activity = "";
+    render();
+    if (id) openDetail(id); else { current = null; $("overlay").classList.remove("open"); }
+  }
+  window.addEventListener("hashchange", function () { if (silent) { silent = false; return; } readHash(); });
+
+  // ---------- events ----------
+  document.addEventListener("click", function (e) {
+    var xa = e.target.closest("[data-xall]");
+    if (xa) { var on = xa.dataset.xall === "1"; Array.prototype.forEach.call($("list").querySelectorAll(".agroup"), function (d) { d.open = on; openGroups[d.dataset.act] = on; }); return; }
+    var el = e.target.closest("[data-depth],[data-go],[data-kind],[data-id],[data-tab],[data-copy],[data-dl],[data-close]");
+    if (e.target === $("overlay")) { closeDetail(); return; }
+    if (!el) return;
+    if (el.dataset.depth != null) { state.path = state.path.slice(0, +el.dataset.depth); state.mode = state.activity = ""; render(); setHash(); }
+    else if (el.dataset.go != null) { state.path.push(el.dataset.go); state.mode = state.activity = ""; render(); setHash(); window.scrollTo(0, 0); }
+    else if (el.dataset.kind) { state[el.dataset.kind] = el.dataset.val; render(); }
+    else if (el.dataset.id) openDetail(el.dataset.id);
+    else if (el.dataset.tab) { tab = el.dataset.tab; renderDetail(); }
+    else if (el.dataset.copy) copyText(assemble(current));
+    else if (el.dataset.dl) download(current.id + ".txt", current.title + "\n" + "=".repeat(current.title.length) + "\n\n" + assemble(current) + "\n");
+    else if (el.dataset.close) closeDetail();
+  });
+  document.addEventListener("keydown", function (e) { if (e.key === "Escape" && current) closeDetail(); });
+  $("search").addEventListener("input", function (e) { state.q = e.target.value.trim(); render(); });
+  $("list").addEventListener("toggle", function (e) {
+    if (e.target.classList && e.target.classList.contains("agroup")) openGroups[e.target.dataset.act] = e.target.open;
+  }, true);
+
+  readHash();
+})();
+</script>
+</body>
+</html>
