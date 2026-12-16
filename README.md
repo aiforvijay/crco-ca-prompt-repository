@@ -8,6 +8,29 @@ A structured, browsable library of AI prompts for Chartered Accountancy students
 
 To publish changes: edit the files, run `python tools/build_bundle.py`, commit, then `git push`. GitHub Pages rebuilds in 1–2 minutes.
 
+## Deploying elsewhere (Cloudflare Pages, Netlify, Vercel)
+
+The site is plain static files with **no build step** (`data/bundle.js` is committed), so any static host works. Settings for all three are already in the repo:
+
+| File | Used by |
+| --- | --- |
+| `_headers` | Cloudflare Pages and Netlify: security headers (CSP, nosniff, frame and referrer policy) and caching |
+| `netlify.toml` | Netlify: publish the repo root, no build command |
+| `vercel.json`, `.vercelignore` | Vercel: same headers and caching; skips `tools/` and `supabase/` |
+
+Each host deploys again automatically on every `git push`.
+
+**Cloudflare Pages (recommended).** Free, unlimited bandwidth, global network.
+1. Sign in at dash.cloudflare.com, then go to Workers & Pages › Create › Pages › Connect to Git.
+2. Pick `crco-ca-prompt-repository`. Framework preset: **None**. Build command: *(leave empty)*. Output directory: **/** (or `.`).
+3. Deploy. The address is `https://<project>.pages.dev`, and a custom domain can be added under Custom domains.
+
+**Netlify.** Add new site › Import an existing project › GitHub › pick the repo. `netlify.toml` fills in the settings; just deploy.
+
+**Vercel.** Add New › Project › import the repo. Framework preset: **Other**. Leave the build command and output directory empty (`vercel.json` sets them), then deploy.
+
+Before changing the security headers, note that the page needs inline scripts and styles plus Google Fonts (`fonts.googleapis.com`, `fonts.gstatic.com`). If you later add Supabase reads in the browser, add its URL to `connect-src`.
+
 ## How to open it locally
 
 Double-click **`index.html`**. It runs entirely in the browser, offline, with no server, login or expiry.

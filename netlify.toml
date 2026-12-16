@@ -1,0 +1,5 @@
+# Netlify: static site, no build step (data/bundle.js is committed).
+# Headers live in _headers.
+[build]
+  publish = "."
+  command = ""
