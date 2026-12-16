@@ -1,12 +1,13 @@
-"""Build the "CA" mark from the current ICAI logo with the tricolour tick and "INDIA" removed,
-then generate every icon the site uses.
+"""Build the CRCOCA wordmark: the ICAI "CA" (tricolour tick and "INDIA" removed), preceded by
+"CRCO" in the same style (ICAI 'C' reused, 'R' and 'O' drawn at the same weight), then generate
+every icon the site uses.
 
     python tools/make_icons.py
 
 Source: assets/crco-logo.png (the firm's letterhead logo, which contains the ICAI CA logo at the left).
 Steps: crop the CA letters (above "INDIA"), upscale, keep only the blue letter pixels (drops the
 saffron / white / green tick), then close the short gaps in the A's legs where the tick crossed them
-by extending each leg's own edges. Outputs in assets/: ca-mark.png (header), favicon.ico,
+by extending each leg's own edges. Outputs in assets/: crco-mark.png (header), favicon.ico,
 favicon-32.png, apple-touch-icon.png, icon-192.png, icon-512.png, icon-maskable-512.png.
 """
 from pathlib import Path
@@ -107,7 +108,91 @@ def build_mark():
 
     mark = Image.new("RGBA", big.size, BLUE + (0,))
     mark.putalpha(alpha)
-    return mark.crop(mark.getbbox())
+    bbox = mark.getbbox()
+    L0 = fits[0][0] if len(fits) == 2 else (lambda y: big.width * 0.62)
+    a_left_edge = lambda y: L0(y + bbox[1]) - bbox[0]   # A's left-leg left edge, in cropped coordinates
+    return mark.crop(bbox), a_left_edge
+
+
+def glyph_c(ca, a_left_edge):
+    """The ICAI 'C' alone: everything left of the A's left leg."""
+    alpha = ca.getchannel("A").copy(); ap = alpha.load()
+    for y in range(alpha.height):
+        cut = int(a_left_edge(y)) - 2
+        for x in range(max(0, cut), alpha.width):
+            ap[x, y] = 0
+    alpha = alpha.crop(alpha.getbbox())
+    # In the logo the C's lower stroke runs into the A. For a standalone C, mirror the C's top
+    # half (curve + flat top terminal) to make the bottom half: same curve, weight and terminals.
+    W, H = alpha.size
+    top = alpha.crop((0, 0, W, H // 2 + 1))
+    out = Image.new("L", (W, H), 0)
+    out.paste(top, (0, 0))
+    bottom = top.transpose(Image.FLIP_TOP_BOTTOM)
+    out.paste(bottom, (0, H - bottom.height), bottom)
+    alpha = out
+    return alpha.crop(alpha.getbbox())
+
+
+def stroke_width(c_alpha):
+    """Thickness of the C's left side at mid-height."""
+    ap, y = c_alpha.load(), c_alpha.height // 2
+    xs = [x for x in range(c_alpha.width // 2) if ap[x, y] >= 128]
+    return (xs[-1] - xs[0] + 1) if xs else max(4, c_alpha.height // 9)
+
+
+def draw_glyph(kind, H, w):
+    """Draw R or O in the same weight as the ICAI letters (round ends, cap height H, stroke w)."""
+    ss = 2
+    Hs, ws = H * ss, w * ss
+    Wd = int(H * (0.62 if kind == "R" else 0.80)) * ss
+    img = Image.new("L", (Wd, Hs), 0); d = ImageDraw.Draw(img)
+    def seg(a, b):
+        d.line([a, b], fill=255, width=int(ws))
+        for (x, y) in (a, b):
+            d.ellipse((x - ws / 2, y - ws / 2, x + ws / 2, y + ws / 2), fill=255)
+    if kind == "O":
+        d.ellipse((ws / 2, ws / 2, Wd - ws / 2, Hs - ws / 2), outline=255, width=int(ws))
+        d.ellipse((0, 0, Wd - 1, Hs - 1), outline=255, width=int(ws))
+        d.ellipse((ws, ws, Wd - ws, Hs - ws), fill=0)
+    else:
+        x0, yt, yb = ws / 2, ws / 2, Hs - ws / 2
+        ym = Hs * 0.54
+        rb = (ym - yt) / 2
+        xb = Wd - ws / 2 - rb
+        seg((x0, yt), (x0, yb))                        # stem
+        seg((x0, yt), (xb, yt))                        # top of bowl
+        seg((x0, ym), (xb, ym))                        # bottom of bowl
+        d.arc((xb - rb - ws / 2, yt - ws / 2, xb + rb + ws / 2, ym + ws / 2), -90, 90, fill=255, width=int(ws))
+        seg((xb - rb * 0.35, ym), (Wd - ws / 2, yb))   # leg
+    return img.resize((Wd // ss, H), Image.LANCZOS)
+
+
+def build_wordmark():
+    """CRCOCA: ICAI 'C' + drawn 'R' + ICAI 'C' + drawn 'O' + the original ICAI 'CA'."""
+    ca, edge = build_mark()  # the ICAI CA (tick and INDIA removed)
+    c = glyph_c(ca, edge)
+    H, w = ca.height, int(stroke_width(c) * 1.08)
+    c = c.resize((int(c.width * H / c.height), H), Image.LANCZOS)
+    r, o = draw_glyph("R", H, w), draw_glyph("O", H, w)
+    gap = int(H * 0.08)
+    def row(parts):
+        W = sum(p.width for p in parts) + gap * (len(parts) - 1)
+        alpha = Image.new("L", (W, H), 0); x = 0
+        for p in parts:
+            alpha.paste(p, (x, 0), p); x += p.width + gap
+        return alpha
+    def rgba(alpha):
+        out = Image.new("RGBA", alpha.size, BLUE + (0,)); out.putalpha(alpha); return out
+    line = row([c, r, c, o, ca.getchannel("A")])
+    # Stacked version for square icons: CRCO over CA, both centred.
+    top, bot = row([c, r, c, o]), ca.getchannel("A")
+    lead = int(H * 0.22)
+    SW = max(top.width, bot.width)
+    stack = Image.new("L", (SW, 2 * H + lead), 0)
+    stack.paste(top, ((SW - top.width) // 2, 0), top)
+    stack.paste(bot, ((SW - bot.width) // 2, H + lead), bot)
+    return rgba(line), rgba(stack)
 
 
 def tile(mark, size, frac, radius_frac, full_bleed=False):
@@ -117,23 +202,25 @@ def tile(mark, size, frac, radius_frac, full_bleed=False):
         ImageDraw.Draw(m).rounded_rectangle((0, 0, size - 1, size - 1), radius=int(size * radius_frac), fill=255)
         out.paste(Image.new("RGBA", (size, size), (255, 255, 255, 255)), (0, 0), m)
     w = int(size * frac); h = int(mark.height * w / mark.width)
+    if h > size * frac:
+        h = int(size * frac); w = int(mark.width * h / mark.height)
     out.alpha_composite(mark.resize((w, h), Image.LANCZOS), ((size - w) // 2, (size - h) // 2))
     return out
 
 
 def main():
-    mark = build_mark()
-    header = mark.resize((240, int(mark.height * 240 / mark.width)), Image.LANCZOS)
-    header.save(ASSETS / "ca-mark.png")
+    line, mark = build_wordmark()
+    header = line.resize((int(line.width * 120 / line.height), 120), Image.LANCZOS)
+    header.save(ASSETS / "crco-mark.png")
     tile(mark, 192, 0.80, 0.18).save(ASSETS / "icon-192.png")
     tile(mark, 512, 0.80, 0.18).save(ASSETS / "icon-512.png")
     tile(mark, 512, 0.60, 0, full_bleed=True).save(ASSETS / "icon-maskable-512.png")
     tile(mark, 180, 0.80, 0, full_bleed=True).convert("RGB").save(ASSETS / "apple-touch-icon.png")
     tile(mark, 32, 0.92, 0.14).save(ASSETS / "favicon-32.png")
     tile(mark, 256, 0.90, 0.14).save(ASSETS / "favicon.ico", sizes=[(16, 16), (32, 32), (48, 48), (64, 64), (256, 256)])
-    svg = ASSETS / "ca-mark.svg"
-    if svg.exists():
-        svg.unlink()
+    for old in ("ca-mark.svg", "ca-mark.png"):
+        if (ASSETS / old).exists():
+            (ASSETS / old).unlink()
     print("Icons written to", ASSETS)
 
 
